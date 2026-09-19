@@ -1,16 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, EyeOff, MoreHorizontal, RotateCcw } from "lucide-react";
+import { useMemo, useState } from "react";
+import { ArrowUpRight, EyeOff, RotateCcw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { jobKey, useJobState } from "@/lib/use-job-state";
 
 import { Badge } from "@/components/ui/badge";
@@ -77,10 +72,49 @@ function posted(ts: number | null) {
 }
 
 export function JobTable({ jobs }: { jobs: Job[] }) {
-  const { applied, dismissed, toggleApplied, dismiss, restoreAll } = useJobState();
+  const { applied, dismissed, toggleApplied, dismiss, dismissMany, restoreAll } =
+    useJobState();
+  const [selected, setSelected] = useState<Set<string>>(new Set());
 
   const visible = jobs.filter((j) => !dismissed.has(jobKey(j)));
   const hiddenHere = jobs.length - visible.length;
+  const visibleKeys = useMemo(() => visible.map(jobKey), [visible]);
+
+  /**
+   * Selection follows what is on screen. Paging or filtering swaps the rows
+   * out from under it, and a count including rows you can no longer see
+   * describes a set you cannot check.
+   *
+   * Derived rather than synced in an effect: a key that left the page stays
+   * in state harmlessly and simply stops counting, which avoids the cascading
+   * render an effect-and-setState pair would cost.
+   */
+  const onPage = useMemo(() => new Set(visibleKeys), [visibleKeys]);
+  const picked = useMemo(
+    () => new Set([...selected].filter((k) => onPage.has(k))),
+    [selected, onPage],
+  );
+
+  const allSelected = visible.length > 0 && picked.size === visible.length;
+  const someSelected = picked.size > 0 && !allSelected;
+
+  function toggleOne(key: string) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  }
+
+  function toggleAll() {
+    setSelected(allSelected ? new Set() : new Set(visibleKeys));
+  }
+
+  function hideSelected() {
+    dismissMany(picked);
+    setSelected(new Set());
+  }
 
   if (jobs.length === 0) {
     return (
@@ -95,20 +129,55 @@ export function JobTable({ jobs }: { jobs: Job[] }) {
 
   return (
     <div className="flex flex-col gap-2">
-      {hiddenHere > 0 && (
-        <div className="flex items-center justify-end gap-2 text-xs text-muted-foreground">
-          {hiddenHere} hidden on this page
-          <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={restoreAll}>
-            <RotateCcw className="size-3" />
-            Restore all
-          </Button>
+      {(picked.size > 0 || hiddenHere > 0) && (
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          {picked.size > 0 && (
+            <>
+              <span className="font-medium text-foreground">
+                {picked.size} selected
+              </span>
+              <Button
+                variant="secondary"
+                size="sm"
+                className="h-7 text-xs"
+                onClick={hideSelected}
+              >
+                <EyeOff className="size-3" />
+                Hide selected
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 text-xs"
+                onClick={() => setSelected(new Set())}
+              >
+                Clear
+              </Button>
+            </>
+          )}
+          <span className="ml-auto flex items-center gap-2">
+            {hiddenHere > 0 && `${hiddenHere} hidden on this page`}
+            {hiddenHere > 0 && (
+              <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={restoreAll}>
+                <RotateCcw className="size-3" />
+                Restore all
+              </Button>
+            )}
+          </span>
         </div>
       )}
       <div className="overflow-x-auto rounded-lg border">
       <Table className="table-fixed">
         <TableHeader>
           <TableRow className="hover:bg-transparent [&>th]:text-xs [&>th]:font-bold [&>th]:tracking-wider [&>th]:text-foreground [&>th]:uppercase">
-            <TableHead className="w-[38%]">
+            <TableHead className="w-[3%]">
+              <Checkbox
+                checked={allSelected ? true : someSelected ? "indeterminate" : false}
+                onCheckedChange={toggleAll}
+                aria-label="Select all roles on this page"
+              />
+            </TableHead>
+            <TableHead className="w-[35%]">
               <SortHeader column="title">Role</SortHeader>
             </TableHead>
             <TableHead className="w-[12%]">
@@ -137,11 +206,20 @@ export function JobTable({ jobs }: { jobs: Job[] }) {
           {visible.map((j) => {
             const key = jobKey(j);
             const isApplied = applied.has(key);
+            const isSelected = picked.has(key);
             return (
             <TableRow
               key={key}
+              data-state={isSelected ? "selected" : undefined}
               className={`group ${isApplied ? "opacity-45" : ""}`}
             >
+              <TableCell className="py-2.5">
+                <Checkbox
+                  checked={isSelected}
+                  onCheckedChange={() => toggleOne(key)}
+                  aria-label={`Select ${j.title}`}
+                />
+              </TableCell>
               <TableCell className="py-2.5">
                 {j.url ? (
                   <Link
@@ -199,24 +277,16 @@ export function JobTable({ jobs }: { jobs: Job[] }) {
                 {ago(j.first_seen_at)}
               </TableCell>
               <TableCell className="text-right">
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="size-7 p-0 opacity-30 transition-opacity group-hover:opacity-80 data-[state=open]:opacity-100"
-                      aria-label="Row actions"
-                    >
-                      <MoreHorizontal className="size-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-40">
-                    <DropdownMenuItem onClick={() => dismiss(key)}>
-                      <EyeOff className="size-3.5" />
-                      Hide this role
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="size-7 p-0 opacity-30 transition-opacity hover:opacity-100 group-hover:opacity-80"
+                  onClick={() => dismiss(key)}
+                  aria-label={`Hide ${j.title}`}
+                  title="Hide this role"
+                >
+                  <EyeOff className="size-4" />
+                </Button>
               </TableCell>
             </TableRow>
             );

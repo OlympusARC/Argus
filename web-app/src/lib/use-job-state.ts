@@ -113,6 +113,20 @@ export function useJobState() {
     [state],
   );
 
+  /**
+   * Hiding a selection is one write, not one per row. `dismiss` closes over
+   * the state it was created with, so calling it in a loop would have every
+   * call start from the same snapshot and the last write would drop the rest.
+   */
+  const dismissMany = useCallback(
+    (keys: Iterable<string>) => {
+      const dismissed = new Set(state.dismissed);
+      for (const key of keys) dismissed.add(key);
+      write({ applied: state.applied, dismissed });
+    },
+    [state],
+  );
+
   const restoreAll = useCallback(() => {
     write({ applied: state.applied, dismissed: new Set() });
   }, [state]);
@@ -122,6 +136,7 @@ export function useJobState() {
     dismissed: state.dismissed,
     toggleApplied,
     dismiss,
+    dismissMany,
     restoreAll,
   };
 }
