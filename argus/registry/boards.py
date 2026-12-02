@@ -200,9 +200,22 @@ def mark_failure(
 ):
     ts = now()
     row = conn.execute(
-        "SELECT consecutive_failures FROM boards WHERE ats=? AND slug=?", (ats, slug)
+        "SELECT consecutive_failures, last_ok_at FROM boards WHERE ats=? AND slug=?",
+        (ats, slug),
     ).fetchone()
     fails = (row["consecutive_failures"] if row else 0) + 1
+    """
+    See config.PERMANENT_DEAD_AFTER: a board that has answered before gets
+    benefit of the doubt on a 404, one that never has does not.
+    """
+    proven = bool(row and row["last_ok_at"])
+    if permanent and proven and fails < config.PERMANENT_DEAD_AFTER:
+        conn.execute(
+            """UPDATE boards SET consecutive_failures=?, last_error=?, last_polled_at=?, next_poll_at=?
+               WHERE ats=? AND slug=?""",
+            (fails, error[:500], ts, ts + config.PERMANENT_RETRY_DELAY, ats, slug),
+        )
+        return "backoff"
     if permanent or fails >= config.DEAD_AFTER_FAILURES:
         conn.execute(
             """UPDATE boards SET status='dead', consecutive_failures=?, last_error=?,

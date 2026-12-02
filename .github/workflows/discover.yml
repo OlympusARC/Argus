@@ -95,3 +95,21 @@ jobs:
             argus validate --ats "$ats" --limit 4000 --workers 12 &
           done
           wait
+      # Weekly, a slice of the dead boards gets a second look. Nothing else
+      # ever revisits them, and a dead board is not always dead: on
+      # 2026-10-21 BambooHR answered 404 for 5,291 boards in one day that
+      # had all polled fine, and about half were live when rechecked six
+      # weeks later. Oldest-checked first, so successive weeks rotate
+      # through the whole set rather than re-probing the same slice.
+      - name: Revalidate dead boards (Sundays)
+        if: github.event_name == 'schedule'
+        run: |
+          [ "$(date -u +%u)" = 7 ] || { echo "not Sunday, skipping"; exit 0; }
+          for ats in greenhouse workday ashby bamboohr breezy; do
+            argus validate --ats "$ats" --revalidate-dead --limit 2000 --workers 12 &
+          done
+          wait
+          for ats in smartrecruiters recruitee lever; do
+            argus validate --ats "$ats" --revalidate-dead --limit 2000 --workers 12 &
+          done
+          wait

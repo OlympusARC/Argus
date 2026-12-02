@@ -1,0 +1,64 @@
+# Boards found by a multi-agent web research sweep on 2026-12-02 (YC batches,
+# recent funding rounds, VC portfolios, AI lists, HN Who is Hiring, ATS search,
+# enterprise, international, accelerators, deep tech, new-grad lists). Each was
+# absent from the registry and answered a live probe at the time of the sweep.
+
+https://job-boards.eu.greenhouse.io/eggai                    # EggAI
+https://job-boards.greenhouse.io/applytobreadboard           # Breadboard
+https://job-boards.greenhouse.io/browserbaseinc              # Browserbase
+https://job-boards.greenhouse.io/cline                       # Cline
+https://job-boards.greenhouse.io/controlplane                # ControlPlane
+https://job-boards.greenhouse.io/fervoenergy                 # Fervo Energy
+https://job-boards.greenhouse.io/island                      # Island
+https://job-boards.greenhouse.io/limrun                      # Limrun
+https://job-boards.greenhouse.io/moonfare                    # Moonfare
+https://job-boards.greenhouse.io/odinlabs                    # Odin
+https://job-boards.greenhouse.io/questrade                   # Questrade
+https://job-boards.greenhouse.io/squarepointcapital          # Squarepoint Capital
+https://job-boards.greenhouse.io/transmitsecurity            # Transmit Security
+https://jobs.ashbyhq.com/agon                                # Agon
+https://jobs.ashbyhq.com/asymptotelabs                       # Asymptote Labs
+https://jobs.ashbyhq.com/bay                                 # Bay
+https://jobs.ashbyhq.com/beyondreachlabs                     # Beyond Reach Labs
+https://jobs.ashbyhq.com/brumby                              # Brumby
+https://jobs.ashbyhq.com/comena                              # Comena
+https://jobs.ashbyhq.com/embo                                # Embo
+https://jobs.ashbyhq.com/flowtel                             # Flowtel
+https://jobs.ashbyhq.com/foresight-health                    # Foresight Health
+https://jobs.ashbyhq.com/formationbio                        # Formation Bio
+https://jobs.ashbyhq.com/generalastronautics                 # General Astronautics
+https://jobs.ashbyhq.com/getyourguide                        # GetYourGuide
+https://jobs.ashbyhq.com/gmi-cloud                           # GMI Cloud
+https://jobs.ashbyhq.com/graspium                            # Graspium
+https://jobs.ashbyhq.com/harbor                              # Harbor
+https://jobs.ashbyhq.com/jeevyfabrication                    # Jeevy Fabrication
+https://jobs.ashbyhq.com/luminal                             # Luminal
+https://jobs.ashbyhq.com/machina-labs                        # Machina Labs
+https://jobs.ashbyhq.com/masonai                             # Mason AI
+https://jobs.ashbyhq.com/moneybox                            # Moneybox
+https://jobs.ashbyhq.com/noeri                               # Noeri
+https://jobs.ashbyhq.com/ora                                 # Ora Labs
+https://jobs.ashbyhq.com/orakloncology                       # Orakl Oncology
+https://jobs.ashbyhq.com/orpex                               # Orpex
+https://jobs.ashbyhq.com/parloa                              # Parloa
+https://jobs.ashbyhq.com/peanoai                             # Peano AI
+https://jobs.ashbyhq.com/prowork.ai                          # Prowork
+https://jobs.ashbyhq.com/rentman                             # Rentman
+https://jobs.ashbyhq.com/revion                              # Revion
+https://jobs.ashbyhq.com/ropes                               # Ropes
+https://jobs.ashbyhq.com/runta                               # Runta
+https://jobs.ashbyhq.com/speechmatics                        # Speechmatics
+https://jobs.ashbyhq.com/superpilot-labs                     # Superpilot Labs
+https://jobs.ashbyhq.com/surfshark                           # Surfshark
+https://jobs.ashbyhq.com/tutor-intelligence                  # Tutor Intelligence
+https://jobs.ashbyhq.com/uforce                              # UFORCE
+https://jobs.ashbyhq.com/yeet                                # yeet
+https://jobs.lever.co/agicap                                 # Agicap
+https://jobs.lever.co/bluecore-energy                        # Bluecore Energy
+https://jobs.lever.co/canvasmedical                          # Canvas Medical
+https://jobs.lever.co/enveda                                 # Enveda
+https://jobs.lever.co/logz                                   # Logz.io
+https://jobs.lever.co/sila                                   # Sila Nanotechnologies
+https://jobs.smartrecruiters.com/EvolutionIQ                 # EvolutionIQ
+https://jobs.smartrecruiters.com/NextSense                   # NextSense
+https://jobs.smartrecruiters.com/Optimizely                  # Optimizely

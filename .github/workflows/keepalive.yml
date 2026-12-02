@@ -1,0 +1,28 @@
+name: keepalive
+
+# GitHub disables a repository's scheduled workflows after 60 days without a
+# commit. It happened on 2026-11-19: poll, discover and orchestrate all went
+# quiet, the feed froze, and with nothing touching the database Supabase
+# paused the project a week later. Re-enabling a workflow through the API
+# resets its inactivity clock without a commit, so once a week this does that
+# for every scheduled workflow, itself included.
+on:
+  schedule:
+    - cron: "17 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reset the inactivity clock
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for wf in poll.yml discover.yml orchestrate.yml keepalive.yml; do
+            gh api -X PUT "repos/${{ github.repository }}/actions/workflows/$wf/enable"
+            echo "enabled $wf"
+          done
