@@ -199,6 +199,18 @@ BACKOFF_MAX = int(os.getenv("ARGUS_BACKOFF_MAX", str(24 * 3600)))
 Boards that fail this many times in a row are parked as 'dead'.
 """
 DEAD_AFTER_FAILURES = int(os.getenv("ARGUS_DEAD_AFTER_FAILURES", "8"))
+"""
+A 404 from a board that has answered before is a claim, not a fact. On
+2026-10-21 BambooHR returned 404 for 5,291 boards in one day that had all
+polled fine, and since one 404 was enough to park a board for good, roughly
+half of them were live and lost. A board that has ever answered now needs
+this many permanent failures in a row, spaced at least PERMANENT_RETRY_DELAY
+apart, before it is called dead. A slug that never answered still dies on
+the first 404 -- validation probes tens of thousands of guesses, and retrying
+each of those would be pure waste.
+"""
+PERMANENT_DEAD_AFTER = int(os.getenv("ARGUS_PERMANENT_DEAD_AFTER", "3"))
+PERMANENT_RETRY_DELAY = int(os.getenv("ARGUS_PERMANENT_RETRY_DELAY", str(6 * 3600)))
 
 """
 ---------------------------------------------------------------------------
